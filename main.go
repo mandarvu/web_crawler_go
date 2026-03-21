@@ -17,12 +17,13 @@ func main() {
 	} else {
 		crawlURL := args[0]
 		fmt.Println("starting crawl of:", crawlURL)
-		body, err := getHTML(crawlURL)
 
-		if err != nil {
-			fmt.Println("Couldn't read data from website", crawlURL)
+		pages := make(map[string]int)
+
+		crawlPage(crawlURL, crawlURL, pages)
+
+		for normalizedURL, count := range pages {
+			fmt.Printf("%d - %s\n", count, normalizedURL)
 		}
-
-		fmt.Println(body)
 	}
 }

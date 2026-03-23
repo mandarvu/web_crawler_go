@@ -14,8 +14,8 @@ type config struct {
 	wg                 sync.WaitGroup
 }
 
-func crawlPage(rawBaseURL, rawCurrentURL string, pages map[string]int) {
-	rawBaseDomain := getDomain(rawBaseURL)
+func (cfg *config) crawlPage(rawCurrentURL string) {
+	rawBaseDomain := getDomain(cfg.baseURL.String())
 	rawCurrentDomain := getDomain(rawCurrentURL)
 
 	if rawCurrentDomain != rawBaseDomain {
@@ -28,12 +28,7 @@ func crawlPage(rawBaseURL, rawCurrentURL string, pages map[string]int) {
 		return
 	}
 
-	_, ok := pages[rawCurrentURLNorm]
-
-	if !ok {
-		pages[rawCurrentURLNorm] = 1
-	} else {
-		pages[rawCurrentURLNorm]++
+	if !cfg.addPageVisit(rawCurrentURLNorm) {
 		return
 	}
 
@@ -62,11 +57,16 @@ func crawlPage(rawBaseURL, rawCurrentURL string, pages map[string]int) {
 	}
 }
 
-func getDomain(urlstring string) string {
-	raw, err := url.Parse(urlstring)
-	if err != nil {
-		fmt.Println("couldn't parse URL: ", err)
-	}
+func (cfg *config) addPageVisit(normalizedURL string) (isFirst bool) {
+	_, ok := cfg.pages[normalizedURL]
+	return !ok
+}
 
-	return raw.Hostname()
+func getDomain(urlstring string) string {
+	if raw, err := url.Parse(urlstring); err != nil {
+		fmt.Println("couldn't parse URL: ", err)
+		return ""
+	} else {
+		return raw.Hostname()
+	}
 }

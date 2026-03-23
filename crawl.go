@@ -3,7 +3,16 @@ package main
 import (
 	"fmt"
 	"net/url"
+	"sync"
 )
+
+type config struct {
+	pages              map[string]PageData
+	baseURL            *url.URL
+	mu                 *sync.Mutex
+	concurrencyControl chan struct{}
+	wg                 sync.WaitGroup
+}
 
 func crawlPage(rawBaseURL, rawCurrentURL string, pages map[string]int) {
 	rawBaseDomain := getDomain(rawBaseURL)

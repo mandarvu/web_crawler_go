@@ -12,6 +12,7 @@ type config struct {
 	mu                 *sync.Mutex
 	concurrencyControl chan struct{}
 	wg                 *sync.WaitGroup
+	maxPages           int
 }
 
 func (cfg *config) crawlPage(rawCurrentURL string) {
@@ -20,6 +21,10 @@ func (cfg *config) crawlPage(rawCurrentURL string) {
 		<-cfg.concurrencyControl
 		cfg.wg.Done()
 	}()
+
+	if cfg.maxPageCountExceeded() {
+		return
+	}
 
 	rawBaseDomain := getDomain(cfg.baseURL.String())
 	rawCurrentDomain := getDomain(rawCurrentURL)
@@ -81,6 +86,15 @@ func (cfg *config) updatePageMap(normURL string, page PageData) {
 	cfg.mu.Lock()
 	defer cfg.mu.Unlock()
 	cfg.pages[normURL] = page
+}
+
+func (cfg *config) maxPageCountExceeded() bool {
+	cfg.mu.Lock()
+	defer cfg.mu.Unlock()
+
+	l := len(cfg.pages)
+
+	return l >= cfg.maxPages
 }
 
 func getDomain(urlstring string) string {

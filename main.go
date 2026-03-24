@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strconv"
 	"sync"
 )
-
-const maxConcurrencyControl int = 10
 
 func main() {
 	args := os.Args[1:]
@@ -15,11 +14,21 @@ func main() {
 	if len(args) < 1 {
 		fmt.Println("no website provided")
 		os.Exit(1)
-	} else if len(args) > 1 {
+	} else if len(args) > 3 {
 		fmt.Println("too many arguments provided")
 		os.Exit(1)
 	} else {
 		rawURL := args[0]
+		maxConcurrencyControl, err := strconv.Atoi(args[1])
+		if err != nil {
+			fmt.Printf("Non integer number of goroutines provided: %v", err)
+		}
+
+		maxPageNum, err := strconv.Atoi(args[2])
+		if err != nil {
+			fmt.Printf("Non integer number of max pages provided: %v", err)
+		}
+
 		fmt.Println("starting crawl of:", rawURL)
 
 		crawlURL, err := url.Parse(rawURL)
@@ -35,6 +44,7 @@ func main() {
 			mu:                 &sync.Mutex{},
 			concurrencyControl: make(chan struct{}, maxConcurrencyControl),
 			wg:                 &sync.WaitGroup{},
+			maxPages:           maxPageNum,
 		}
 
 		conf.crawlPage(crawlURL.String())

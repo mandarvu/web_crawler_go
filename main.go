@@ -50,8 +50,6 @@ func main() {
 		conf.crawlPage(crawlURL.String())
 		conf.wg.Wait()
 
-		for urls, page := range conf.pages {
-			fmt.Printf("Data found on %s:\t%s\n", urls, page.Heading)
-		}
+		writeJSONReport(conf.pages, "report.json")
 	}
 }

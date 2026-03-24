@@ -7,6 +7,8 @@ import (
 	"sync"
 )
 
+const maxConcurrencyControl int = 10
+
 func main() {
 	args := os.Args[1:]
 
@@ -31,16 +33,15 @@ func main() {
 			pages:              make(map[string]PageData),
 			baseURL:            crawlURL,
 			mu:                 &sync.Mutex{},
-			concurrencyControl: make(chan struct{}, 1),
-			wg:                 sync.WaitGroup{},
+			concurrencyControl: make(chan struct{}, maxConcurrencyControl),
+			wg:                 &sync.WaitGroup{},
 		}
 
-		pages := make(map[string]int)
+		conf.crawlPage(crawlURL.String())
+		conf.wg.Wait()
 
-		conf.crawlPage(crawlURL, crawlURL, pages)
-
-		for normalizedURL, count := range pages {
-			fmt.Printf("%d - %s\n", count, normalizedURL)
+		for urls, page := range conf.pages {
+			fmt.Printf("Data found on %s:\t%s\n", urls, page.Heading)
 		}
 	}
 }

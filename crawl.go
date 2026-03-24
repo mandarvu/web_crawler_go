@@ -11,10 +11,16 @@ type config struct {
 	baseURL            *url.URL
 	mu                 *sync.Mutex
 	concurrencyControl chan struct{}
-	wg                 sync.WaitGroup
+	wg                 *sync.WaitGroup
 }
 
 func (cfg *config) crawlPage(rawCurrentURL string) {
+	cfg.concurrencyControl <- struct{}{}
+	defer func() {
+		<-cfg.concurrencyControl
+		cfg.wg.Done()
+	}()
+
 	rawBaseDomain := getDomain(cfg.baseURL.String())
 	rawCurrentDomain := getDomain(rawCurrentURL)
 
@@ -45,21 +51,36 @@ func (cfg *config) crawlPage(rawCurrentURL string) {
 
 	fmt.Println("Successfully extracted page data from", pageData.URL)
 
-	// fmt.Println(pageData)
+	cfg.updatePageMap(rawCurrentURLNorm, pageData)
 
 	if len(pageData.OutgoingLinks) == 0 {
 		fmt.Println("reached the end with: ", pageData.URL)
 		return
 	}
 
-	for _, link := range pageData.OutgoingLinks[1:] {
-		crawlPage(rawCurrentURL, link, pages)
+	for _, link := range pageData.OutgoingLinks {
+		cfg.wg.Add(1)
+		go cfg.crawlPage(link)
 	}
 }
 
 func (cfg *config) addPageVisit(normalizedURL string) (isFirst bool) {
+	cfg.mu.Lock()
+	defer cfg.mu.Unlock()
 	_, ok := cfg.pages[normalizedURL]
+
+	if !ok {
+		cfg.pages[normalizedURL] = PageData{}
+	}
+
 	return !ok
+}
+
+func (cfg *config) updatePageMap(normURL string, page PageData) {
+	fmt.Println("updating map with", normURL)
+	cfg.mu.Lock()
+	defer cfg.mu.Unlock()
+	cfg.pages[normURL] = page
 }
 
 func getDomain(urlstring string) string {

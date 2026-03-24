@@ -1,2 +1,3 @@
 /crawler
 /normalize_url_test.go
+/report*.json

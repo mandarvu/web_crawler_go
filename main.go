@@ -47,6 +47,7 @@ func main() {
 			maxPages:           maxPageNum,
 		}
 
+		conf.wg.Add(1)
 		conf.crawlPage(crawlURL.String())
 		conf.wg.Wait()
 

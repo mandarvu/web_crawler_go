@@ -4,10 +4,13 @@ import (
 	"fmt"
 	"net/url"
 	"sync"
+
+	"github.com/mandarvu/web_crawler_go/internal/extract"
+	"github.com/mandarvu/web_crawler_go/internal/normalize"
 )
 
 type config struct {
-	pages              map[string]PageData
+	pages              map[string]extract.PageData
 	baseURL            *url.URL
 	mu                 *sync.Mutex
 	concurrencyControl chan struct{}
@@ -33,7 +36,7 @@ func (cfg *config) crawlPage(rawCurrentURL string) {
 		return
 	}
 
-	rawCurrentURLNorm, err := normalizeURL(rawCurrentURL)
+	rawCurrentURLNorm, err := normalize.NormalizeURL(rawCurrentURL)
 	if err != nil {
 		fmt.Println("Could not normalize URL", err)
 		return
@@ -43,7 +46,7 @@ func (cfg *config) crawlPage(rawCurrentURL string) {
 		return
 	}
 
-	pageHTML, err := getHTML(rawCurrentURL)
+	pageHTML, err := extract.GetHTML(rawCurrentURL)
 	if err != nil {
 		fmt.Println("Could not get HTML from the page: ", err)
 		return
@@ -52,7 +55,7 @@ func (cfg *config) crawlPage(rawCurrentURL string) {
 	fmt.Println("Successfully extracted HTML from", rawCurrentURL)
 	fmt.Println("Extracting page contents...")
 
-	pageData := extractPageData(pageHTML, rawCurrentURL)
+	pageData := extract.ExtractPageData(pageHTML, rawCurrentURL)
 
 	fmt.Println("Successfully extracted page data from", pageData.URL)
 
@@ -75,13 +78,13 @@ func (cfg *config) addPageVisit(normalizedURL string) (isFirst bool) {
 	_, ok := cfg.pages[normalizedURL]
 
 	if !ok {
-		cfg.pages[normalizedURL] = PageData{}
+		cfg.pages[normalizedURL] = extract.PageData{}
 	}
 
 	return !ok
 }
 
-func (cfg *config) updatePageMap(normURL string, page PageData) {
+func (cfg *config) updatePageMap(normURL string, page extract.PageData) {
 	fmt.Println("updating map with", normURL)
 	cfg.mu.Lock()
 	defer cfg.mu.Unlock()

@@ -6,6 +6,8 @@ import (
 	"os"
 	"strconv"
 	"sync"
+
+	"github.com/mandarvu/web_crawler_go/internal/extract"
 )
 
 func main() {
@@ -39,7 +41,7 @@ func main() {
 		// Intilalizing config struct
 
 		conf := config{
-			pages:              make(map[string]PageData),
+			pages:              make(map[string]extract.PageData),
 			baseURL:            crawlURL,
 			mu:                 &sync.Mutex{},
 			concurrencyControl: make(chan struct{}, maxConcurrencyControl),

@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"os"
 	"sort"
+
+	"github.com/mandarvu/web_crawler_go/internal/extract"
 )
 
-func writeJSONReport(pages map[string]PageData, filename string) error {
+func writeJSONReport(pages map[string]extract.PageData, filename string) error {
 	keys := []string{}
 
 	for k := range pages {
@@ -16,7 +18,7 @@ func writeJSONReport(pages map[string]PageData, filename string) error {
 
 	sort.Strings(keys)
 
-	orderedPages := []PageData{}
+	orderedPages := []extract.PageData{}
 
 	for _, key := range keys {
 		orderedPages = append(orderedPages, pages[key])

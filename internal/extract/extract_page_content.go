@@ -1,4 +1,4 @@
-package main
+package extract
 
 import (
 	"fmt"
@@ -134,7 +134,7 @@ func getImagesFromHTML(htmlBody string, baseURL *url.URL) ([]string, error) {
 	return images, nil
 }
 
-func extractPageData(html, pageURL string) PageData {
+func ExtractPageData(html, pageURL string) PageData {
 	u, err := url.Parse(pageURL)
 	if err != nil {
 		return PageData{}
@@ -163,7 +163,7 @@ func extractPageData(html, pageURL string) PageData {
 	return extractedData
 }
 
-func getHTML(rawURL string) (string, error) {
+func GetHTML(rawURL string) (string, error) {
 	header := http.Header{}
 	header.Add("user-agent", "BootCrawler/1.0")
 

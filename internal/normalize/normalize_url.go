@@ -1,4 +1,5 @@
-package main
+// Package normalize to normalise urls
+package normalize
 
 import (
 	"errors"
@@ -6,7 +7,7 @@ import (
 	"strings"
 )
 
-func normalizeURL(urlStr string) (string, error) {
+func NormalizeURL(urlStr string) (string, error) {
 	u, err := url.Parse(urlStr)
 	if err != nil {
 		return "", errors.New("couldn't parse URL")

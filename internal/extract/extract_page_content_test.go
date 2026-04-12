@@ -1,4 +1,4 @@
-package main
+package extract
 
 import (
 	"net/url"
@@ -388,7 +388,7 @@ func TestExtractPageData(t *testing.T) {
         <img src="/image1.jpg" alt="Image 1">
     </body></html>`
 
-	actual := extractPageData(inputBody, inputURL)
+	actual := ExtractPageData(inputBody, inputURL)
 
 	expected := PageData{
 		URL:            "https://crawler-test.com",
